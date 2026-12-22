@@ -2,6 +2,8 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><meta name="theme-color" content="#dff0ea"><title>Game Maker | Game Box</title>
 <link rel="stylesheet" href="studio.css">
+<script>(()=>{let why="";const show=()=>{const u=document.getElementById("ui"),a=document.getElementById("app");if(!u||a.children.length||u.children.length)return;const d=document.createElement("div");d.style.cssText="padding:40px 24px;max-width:520px;margin:auto";d.innerHTML='<h2>The game maker did not open</h2><p>Reload the page. If that does not help, update your browser, then try again.</p><a class="btn main" href="">Reload</a><p style="font-size:14px;margin-top:22px"></p>';d.lastChild.textContent=why||"It is taking too long to load.";u.append(d)};
+addEventListener("error",e=>{why=why||(e.message?e.message+" ("+(e.filename||"").split("/").pop()+":"+e.lineno+")":"Could not load "+(e.target.src||e.target.href||"a file"));setTimeout(show,300)},true);addEventListener("unhandledrejection",e=>{why=why||String(e.reason)});addEventListener("load",()=>setTimeout(show,9000))})()</script>
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/jsm/"}}</script></head>
 <body><div id="app"></div><canvas id="cv" hidden></canvas><div id="ui"></div><div id="toast" role="status" aria-live="polite"></div>
 <script type="module" src="studio.js"></script></body></html>
