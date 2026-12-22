@@ -76,3 +76,6 @@ function rr(c,x,y,w,h,r){c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,r);els
 function dot(c,x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,Math.max(0,r),0,TAU);c.fill()}
 const diffHTML=()=>`<div class="seg">${["easy","normal","hard"].map(d=>`<button data-diff="${d}" class="${d===DIFF?"on":""}">${d[0].toUpperCase()+d.slice(1)}</button>`).join("")}</div>`;
 function bindDiff(r){r.querySelectorAll("[data-diff]").forEach(b=>b.onclick=()=>{DIFF=b.dataset.diff;store.set("diff",DIFF);r.querySelectorAll("[data-diff]").forEach(x=>x.classList.toggle("on",x===b));Sound.wake();Sound.tick()})}
+// 3D-rendered pictures used inside the games
+const ART={};const pic=n=>{if(!ART[n]){ART[n]=new Image();ART[n].src="art/"+n+".webp"}return ART[n]};
+function stamp(c,n,x,y,w,h){const i=pic(n);if(i.complete&&i.naturalWidth)c.drawImage(i,x,y,w,h)}

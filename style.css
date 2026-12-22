@@ -20,7 +20,7 @@ main{max-width:1180px;margin:0 auto;padding:0 18px 60px}
 .feature::-webkit-scrollbar{display:none}
 .feat{position:relative;flex:0 0 min(86%,820px);height:clamp(300px,46vh,430px);scroll-snap-align:center;overflow:hidden;border-radius:6px;display:block}
 .feat .cover{position:absolute;inset:0}.feat::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,12,14,.82),rgba(10,12,14,.1) 65%)}
-.feat div.txt{position:absolute;z-index:1;left:26px;bottom:24px;max-width:min(360px,75%)}
+.feat div.txt{position:absolute;z-index:1;left:26px;bottom:24px;max-width:min(290px,70%)}
 .feat h2{font-size:clamp(42px,7vw,68px)}.feat p{margin:10px 0 18px;color:#dbe1e5}
 .cover svg{display:block;width:100%;height:100%}
 .btn{display:inline-block;background:var(--hot);color:#1a0b05;font-weight:700;padding:13px 26px;border-radius:4px;transition:transform .18s var(--ease),background .2s}
@@ -79,3 +79,4 @@ ol.how li::before{content:counter(h);position:absolute;left:0;top:6px;font:800 2
 .room .btn{width:100%;margin:12px 0 26px}.err{color:#ff9d7f;min-height:26px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;transition-delay:0s!important}html{scroll-behavior:auto}}
 @media(max-width:600px){.ov{position:fixed;inset:56px 0 0;z-index:8;background:rgba(10,12,14,.92)}}
+.cover img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease)}@media(hover:hover){.card:hover .cover img{transform:scale(1.07)}}.card:active .cover img{transform:scale(1.07)}
