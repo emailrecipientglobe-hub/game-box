@@ -36,3 +36,4 @@ svg{width:22px;height:22px;flex:none}.btn{display:inline-flex;align-items:center
 @media(max-width:940px){.cast img:nth-child(1){display:none}.cast img{height:230px}}
 @media(max-width:620px){.hero>div:first-child{flex:none;min-width:0}.cast img:nth-child(1){display:block}.cast img{height:180px}}
 .hero p{max-width:21ch}
+.no3d{position:fixed;left:12px;right:12px;bottom:92px;z-index:30;margin:0 auto;max-width:520px;background:#17363a;color:#fff;border-radius:14px;padding:12px 16px;pointer-events:none}
