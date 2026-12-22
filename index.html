@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Game Box</title>
+  <style>
+    :root { --bg: #0f172a; --card: #1e293b; --line: #334155; --text: #f1f5f9; --muted: #94a3b8; --accent: #38bdf8; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    body { overscroll-behavior: none; -webkit-user-select: none; user-select: none; }
+    [hidden] { display: none !important; }
+    header { display: flex; align-items: center; gap: 12px; padding: 16px; max-width: 900px; margin: 0 auto; }
+    h1 { font-size: 26px; margin: 0; flex: 1; }
+    button { font: inherit; border: 0; border-radius: 10px; padding: 10px 16px; background: var(--line);
+      color: var(--text); cursor: pointer; touch-action: manipulation; }
+    button.primary { background: var(--accent); color: #0f172a; font-weight: 700; }
+    button.on { outline: 3px solid var(--accent); }
+    main { max-width: 900px; margin: 0 auto; padding: 0 16px 32px; }
+    .intro { color: var(--muted); margin: 0 0 16px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; }
+    .card { background: var(--card); border-radius: 18px; padding: 22px 14px; text-align: center; cursor: pointer;
+      transition: transform .1s; border: 1px solid var(--line); }
+    .card:active { transform: scale(.96); }
+    .card .icon { font-size: 52px; line-height: 1; }
+    .card h2 { margin: 10px 0 4px; font-size: 19px; }
+    .card p { margin: 0; color: var(--muted); font-size: 14px; }
+    .card .best { margin-top: 8px; font-size: 13px; color: var(--accent); }
+    .bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 4px 0 14px; }
+    .bar .info { flex: 1; color: var(--muted); font-size: 16px; min-width: 150px; }
+    canvas { display: block; margin: 0 auto; background: #020617; border-radius: 14px; width: min(92vw, 640px);
+      height: auto; touch-action: none; border: 1px solid var(--line); }
+    .pad { display: grid; grid-template-columns: repeat(3, 70px); gap: 8px; justify-content: center; margin-top: 14px; }
+    .pad button { height: 58px; font-size: 24px; padding: 0; }
+    .msg { text-align: center; font-size: 19px; min-height: 28px; margin: 12px 0; }
+    .board2048 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; background: var(--line); padding: 8px;
+      border-radius: 14px; width: min(92vw, 430px); margin: 0 auto; touch-action: none; }
+    .board2048 div { aspect-ratio: 1; border-radius: 8px; display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: clamp(18px, 6vw, 34px); }
+    .ttt { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: min(90vw, 360px); margin: 0 auto; }
+    .ttt button { aspect-ratio: 1; font-size: clamp(40px, 12vw, 64px); font-weight: 800; background: var(--card); padding: 0; }
+    .ttt button.x { color: var(--accent); }
+    .ttt button.o { color: #fb7185; }
+    .ttt button.win { background: #14532d; }
+    .mem { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: min(92vw, 440px); margin: 0 auto; }
+    .mem button { aspect-ratio: 1; font-size: clamp(30px, 9vw, 46px); padding: 0; background: var(--card);
+      border: 1px solid var(--line); }
+    .mem button.open { background: #e2e8f0; }
+    .mem button.done { background: #bbf7d0; }
+    .moles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; width: min(90vw, 380px); margin: 0 auto; }
+    .moles button { aspect-ratio: 1; border-radius: 50%; background: #3f2a1d; font-size: clamp(40px, 12vw, 60px);
+      padding: 0; box-shadow: inset 0 -10px 0 #2a1b12; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 id="title">🎮 Game Box</h1>
+    <button id="back" hidden>← All games</button>
+  </header>
+  <main>
+    <section id="home">
+      <p class="intro">Pick a game. Works with touch, mouse or keyboard.</p>
+      <div class="grid" id="cards"></div>
+    </section>
+    <section id="game" hidden></section>
+  </main>
+
+  <script>
+  // ---------- Helpers ----------
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const rand = (n) => Math.floor(Math.random() * n);
+  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = rand(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+  // Best scores are kept on this device. lowerIsBetter is for games like Memory (fewest moves).
+  function getBest(id) { try { return Number(localStorage.getItem("best_" + id)) || 0; } catch { return 0; } }
+  function saveBest(id, score, lowerIsBetter = false) {
+    const old = getBest(id);
+    const better = lowerIsBetter ? (old === 0 || score < old) : score > old;
+    if (better && score > 0) { try { localStorage.setItem("best_" + id, score); } catch {} return score; }
+    return old;
+  }
+
+  // Swipe on an element: calls cb("up" | "down" | "left" | "right")
+  function onSwipe(el, cb) {
+    let sx = 0, sy = 0;
+    const start = (e) => { const t = e.changedTouches[0]; sx = t.clientX; sy = t.clientY; };
+    const end = (e) => {
+      const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+      cb(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up"));
+    };
+    const block = (e) => e.preventDefault();
+    el.addEventListener("touchstart", start, { passive: true });
+    el.addEventListener("touchmove", block, { passive: false });
+    el.addEventListener("touchend", end);
+  }
+
+  // Keyboard: arrow keys and WASD become directions. Returns a function that removes the listener.
+  const KEY_DIR = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", w: "up", s: "down", a: "left", d: "right" };
+  function onKeys(down, up) {
+    const kd = (e) => { if (KEY_DIR[e.key] || e.key === " ") e.preventDefault(); down(e); };
+    const ku = (e) => up && up(e);
+    window.addEventListener("keydown", kd);
+    window.addEventListener("keyup", ku);
+    return () => { window.removeEventListener("keydown", kd); window.removeEventListener("keyup", ku); };
+  }
+
+  // ---------- Game 1: Snake ----------
+  function snake(root) {
+    root.innerHTML = `
+      <div class="bar"><span class="info" id="info"></span><button class="primary" id="go">Start</button></div>
+      <canvas id="cv" width="400" height="400" style="width:min(92vw,520px)"></canvas>
+      <div class="pad">
+        <span></span><button data-d="up">▲</button><span></span>
+        <button data-d="left">◀</button><button data-d="down">▼</button><button data-d="right">▶</button>
+      </div>
+      <p class="msg" id="msg">Swipe, use the arrows, or the buttons.</p>`;
+    const N = 20, cv = $("#cv", root), c = cv.getContext("2d"), S = cv.width / N;
+    const VEC = { up: { x: 0, y: -1 }, down: { x: 0, y: 1 }, left: { x: -1, y: 0 }, right: { x: 1, y: 0 } };
+    let body = [], dir = VEC.right, queue = [], food = { x: 5, y: 5 }, score = 0, timer = null;
+
+    function reset() {
+      body = [{ x: 10, y: 10 }, { x: 9, y: 10 }, { x: 8, y: 10 }];
+      dir = VEC.right; queue = []; score = 0; placeFood();
+      clearInterval(timer); timer = setInterval(tick, 120);
+      $("#msg", root).textContent = ""; $("#go", root).textContent = "Restart"; update(); draw();
+    }
+    function placeFood() {
+      do { food = { x: rand(N), y: rand(N) }; } while (body.some((p) => p.x === food.x && p.y === food.y));
+    }
+    function turn(d) {
+      const v = VEC[d]; if (!v) return;
+      const last = queue.length ? queue[queue.length - 1] : dir;
+      if (v.x === -last.x && v.y === -last.y) return; // no reversing into yourself
+      if (queue.length < 3) queue.push(v);
+    }
+    function tick() {
+      if (queue.length) dir = queue.shift();
+      const h = { x: body[0].x + dir.x, y: body[0].y + dir.y };
+      const hitWall = h.x < 0 || h.y < 0 || h.x >= N || h.y >= N;
+      if (hitWall || body.some((p) => p.x === h.x && p.y === h.y)) {
+        clearInterval(timer); timer = null;
+        $("#msg", root).textContent = "Game over! Press Restart."; update(); draw(); return;
+      }
+      body.unshift(h);
+      if (h.x === food.x && h.y === food.y) { score++; placeFood(); } else body.pop();
+      update(); draw();
+    }
+    function update() { $("#info", root).textContent = `Score ${score} · Best ${saveBest("snake", score)}`; }
+    function draw() {
+      c.fillStyle = "#020617"; c.fillRect(0, 0, cv.width, cv.height);
+      c.fillStyle = "#f43f5e"; c.beginPath();
+      c.arc(food.x * S + S / 2, food.y * S + S / 2, S * 0.4, 0, Math.PI * 2); c.fill();
+      body.forEach((p, i) => { c.fillStyle = i === 0 ? "#86efac" : "#22c55e"; c.fillRect(p.x * S + 1, p.y * S + 1, S - 2, S - 2); });
+    }
+
+    $("#go", root).onclick = reset;
+    root.querySelectorAll("[data-d]").forEach((b) => (b.onclick = () => turn(b.dataset.d)));
+    onSwipe(cv, turn);
+    const offKeys = onKeys((e) => { if (KEY_DIR[e.key]) turn(KEY_DIR[e.key]); });
+    body = [{ x: 10, y: 10 }, { x: 9, y: 10 }, { x: 8, y: 10 }]; update(); draw();
+    return () => { clearInterval(timer); offKeys(); };
+  }
+
+  // ---------- Game 2: 2048 ----------
+  function game2048(root) {
+    root.innerHTML = `
+      <div class="bar"><span class="info" id="info"></span><button class="primary" id="new">New game</button></div>
+      <div class="board2048" id="board"></div>
+      <p class="msg" id="msg">Swipe or use the arrow keys to join matching numbers.</p>`;
+    const COLORS = { 0: "#475569", 2: "#eee4da", 4: "#ede0c8", 8: "#f2b179", 16: "#f59563", 32: "#f67c5f", 64: "#f65e3b",
+      128: "#edcf72", 256: "#edcc61", 512: "#edc850", 1024: "#edc53f", 2048: "#edc22e" };
+    const board = $("#board", root);
+    for (let i = 0; i < 16; i++) board.appendChild(document.createElement("div"));
+    let g = [], score = 0, won = false;
+
+    function reset() { g = Array(16).fill(0); score = 0; won = false; addTile(); addTile(); render(); msg("Swipe or use the arrow keys to join matching numbers."); }
+    function msg(t) { $("#msg", root).textContent = t; }
+    function addTile() {
+      const empty = g.map((v, i) => (v ? -1 : i)).filter((i) => i >= 0);
+      if (empty.length) g[empty[rand(empty.length)]] = Math.random() < 0.9 ? 2 : 4;
+    }
+    function slideRow(row) {
+      const a = row.filter((v) => v);
+      for (let i = 0; i < a.length - 1; i++) if (a[i] === a[i + 1]) { a[i] *= 2; score += a[i]; a.splice(i + 1, 1); }
+      while (a.length < 4) a.push(0);
+      return a;
+    }
+    function move(d) {
+      const idx = (r, c) => d === "left" ? r * 4 + c : d === "right" ? r * 4 + 3 - c : d === "up" ? c * 4 + r : (3 - c) * 4 + r;
+      let moved = false;
+      for (let r = 0; r < 4; r++) {
+        const out = slideRow([0, 1, 2, 3].map((c) => g[idx(r, c)]));
+        out.forEach((v, c) => { if (g[idx(r, c)] !== v) { moved = true; g[idx(r, c)] = v; } });
+      }
+      if (!moved) return;
+      addTile(); render();
+      if (!won && g.includes(2048)) { won = true; msg("You made 2048! 🎉 Keep going for a bigger number."); }
+      else if (!canMove()) msg("No more moves. Game over! Tap New game.");
+    }
+    function canMove() {
+      for (let i = 0; i < 16; i++) {
+        if (!g[i]) return true;
+        if (i % 4 < 3 && g[i] === g[i + 1]) return true;
+        if (i < 12 && g[i] === g[i + 4]) return true;
+      }
+      return false;
+    }
+    function render() {
+      [...board.children].forEach((el, i) => {
+        const v = g[i];
+        el.textContent = v || "";
+        el.style.background = COLORS[v] || "#3c3a32";
+        el.style.color = v <= 4 ? "#776e65" : "#ffffff";
+        el.style.fontSize = v >= 1024 ? "clamp(14px,4.5vw,26px)" : "";
+      });
+      $("#info", root).textContent = `Score ${score} · Best ${saveBest("2048", score)}`;
+    }
+
+    $("#new", root).onclick = reset;
+    onSwipe(board, move);
+    const offKeys = onKeys((e) => { if (KEY_DIR[e.key]) move(KEY_DIR[e.key]); });
+    reset();
+    return offKeys;
+  }
+
+  // ---------- Game 3: Tic-Tac-Toe ----------
+  function ticTacToe(root) {
+    root.innerHTML = `
+      <div class="bar">
+        <span class="info" id="info"></span>
+        <button id="vsCpu" class="on">vs Computer</button><button id="vs2">2 Players</button>
+        <button class="primary" id="new">New round</button>
+      </div>
+      <div class="ttt" id="board"></div>
+      <p class="msg" id="msg"></p>`;
+    const LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+    const boardEl = $("#board", root);
+    const cells = [...Array(9)].map((_, i) => { const b = document.createElement("button"); b.onclick = () => play(i); boardEl.appendChild(b); return b; });
+    let b = [], turn = "X", vsCpu = true, over = false, wins = { X: 0, O: 0, draw: 0 };
+
+    function winner(bd) {
+      for (const [p, q, r] of LINES) if (bd[p] && bd[p] === bd[q] && bd[p] === bd[r]) return { who: bd[p], line: [p, q, r] };
+      return bd.every(Boolean) ? { who: "draw", line: [] } : null;
+    }
+    function minimax(bd, player) {
+      const w = winner(bd);
+      if (w) return { score: w.who === "O" ? 1 : w.who === "X" ? -1 : 0 };
+      let best = null;
+      for (let i = 0; i < 9; i++) if (!bd[i]) {
+        bd[i] = player;
+        const r = minimax(bd, player === "O" ? "X" : "O");
+        bd[i] = "";
+        if (!best || (player === "O" ? r.score > best.score : r.score < best.score)) best = { score: r.score, i };
+      }
+      return best;
+    }
+    function reset() { b = Array(9).fill(""); turn = "X"; over = false; render(); }
+    function play(i) {
+      if (over || b[i] || (vsCpu && turn === "O")) return;
+      place(i);
+      if (!over && vsCpu) setTimeout(cpuMove, 350);
+    }
+    function cpuMove() {
+      if (over) return;
+      const empty = b.map((v, i) => (v ? -1 : i)).filter((i) => i >= 0);
+      // 20% of the time the computer picks a random square, so you can win sometimes
+      const i = Math.random() < 0.2 ? empty[rand(empty.length)] : minimax(b.slice(), "O").i;
+      place(i);
+    }
+    function place(i) {
+      b[i] = turn;
+      const w = winner(b);
+      if (w) { over = true; wins[w.who]++; render(w); return; }
+      turn = turn === "X" ? "O" : "X"; render();
+    }
+    function render(w) {
+      cells.forEach((el, i) => { el.textContent = b[i]; el.className = (b[i] ? b[i].toLowerCase() : "") + (w && w.line.includes(i) ? " win" : ""); });
+      $("#info", root).textContent = `X ${wins.X} · O ${wins.O} · Draws ${wins.draw}`;
+      $("#msg", root).textContent = w ? (w.who === "draw" ? "It's a draw!" : `${w.who} wins! 🎉`) : (vsCpu && turn === "O" ? "Computer is thinking…" : `${turn}'s turn`);
+    }
+    function setMode(cpu) { vsCpu = cpu; $("#vsCpu", root).classList.toggle("on", cpu); $("#vs2", root).classList.toggle("on", !cpu); wins = { X: 0, O: 0, draw: 0 }; reset(); }
+
+    $("#new", root).onclick = reset;
+    $("#vsCpu", root).onclick = () => setMode(true);
+    $("#vs2", root).onclick = () => setMode(false);
+    reset();
+  }
+
+  // ---------- Game 4: Memory Match ----------
+  function memory(root) {
+    root.innerHTML = `
+      <div class="bar"><span class="info" id="info"></span><button class="primary" id="new">New game</button></div>
+      <div class="mem" id="board"></div>
+      <p class="msg" id="msg">Find all the matching pairs.</p>`;
+    const ICONS = ["🍎", "🍌", "🍇", "🍓", "🍒", "🥝", "🍍", "🍉"];
+    const boardEl = $("#board", root);
+    let cards = [], first = null, lock = false, moves = 0, found = 0;
+
+    function reset() {
+      boardEl.innerHTML = ""; first = null; lock = false; moves = 0; found = 0;
+      cards = shuffle([...ICONS, ...ICONS]).map((icon) => {
+        const el = document.createElement("button");
+        const card = { icon, el, open: false, done: false };
+        el.onclick = () => flip(card);
+        boardEl.appendChild(el);
+        return card;
+      });
+      $("#msg", root).textContent = "Find all the matching pairs."; update();
+    }
+    function show(card, open) { card.open = open; card.el.textContent = open ? card.icon : ""; card.el.classList.toggle("open", open); }
+    function flip(card) {
+      if (lock || card.open || card.done) return;
+      show(card, true);
+      if (!first) { first = card; return; }
+      moves++; update();
+      if (first.icon === card.icon) {
+        [first, card].forEach((c) => { c.done = true; c.el.classList.add("done"); });
+        first = null; found++;
+        if (found === ICONS.length) {
+          const best = saveBest("memory", moves, true);
+          $("#msg", root).textContent = `You found them all in ${moves} moves! 🎉`; update(best);
+        }
+      } else {
+        lock = true;
+        const a = first; first = null;
+        setTimeout(() => { show(a, false); show(card, false); lock = false; }, 800);
+      }
+    }
+    function update(best = getBest("memory")) { $("#info", root).textContent = `Moves ${moves} · Best ${best || "–"}`; }
+
+    $("#new", root).onclick = reset;
+    reset();
+  }
+
+  // ---------- Game 5: Brick Breaker ----------
+  function bricks(root) {
+    root.innerHTML = `
+      <div class="bar"><span class="info" id="info"></span><button class="primary" id="new">New game</button></div>
+      <canvas id="cv" width="480" height="360"></canvas>
+      <p class="msg" id="msg">Drag to move. Tap (or press Space) to launch.</p>`;
+    const W = 480, H = 360, cv = $("#cv", root), c = cv.getContext("2d");
+    let pad, ball, wall, lives, score, stuck, over, raf, last = 0;
+    const keys = {};
+
+    function reset() {
+      pad = { x: W / 2 - 45, y: H - 22, w: 90, h: 10 };
+      lives = 3; score = 0; over = false; buildWall(); resetBall();
+      msg("Drag to move. Tap (or press Space) to launch.");
+    }
+    function buildWall() {
+      wall = []; const cols = 8, rows = 5, bw = (W - 20) / cols;
+      for (let r = 0; r < rows; r++) for (let col = 0; col < cols; col++)
+        wall.push({ x: 10 + col * bw + 2, y: 40 + r * 20, w: bw - 4, h: 15, color: `hsl(${200 + r * 35}, 80%, 60%)`, alive: true });
+    }
+    function resetBall() { stuck = true; ball = { x: pad.x + pad.w / 2, y: pad.y - 7, r: 7, vx: 0, vy: 0 }; }
+    function msg(t) { $("#msg", root).textContent = t; }
+    function launch() {
+      if (over) { reset(); return; }
+      if (stuck) { stuck = false; ball.vx = 170 * (Math.random() < 0.5 ? -1 : 1); ball.vy = -250; msg(""); }
+    }
+    function step(dt) {
+      if (keys.left) pad.x -= 420 * dt;
+      if (keys.right) pad.x += 420 * dt;
+      pad.x = Math.max(0, Math.min(W - pad.w, pad.x));
+      if (stuck) { ball.x = pad.x + pad.w / 2; ball.y = pad.y - ball.r; return; }
+
+      ball.x += ball.vx * dt; ball.y += ball.vy * dt;
+      if (ball.x < ball.r) { ball.x = ball.r; ball.vx = Math.abs(ball.vx); }
+      if (ball.x > W - ball.r) { ball.x = W - ball.r; ball.vx = -Math.abs(ball.vx); }
+      if (ball.y < ball.r) { ball.y = ball.r; ball.vy = Math.abs(ball.vy); }
+
+      // Paddle: where the ball hits decides the bounce angle
+      if (ball.vy > 0 && ball.y + ball.r >= pad.y && ball.y + ball.r <= pad.y + pad.h + 12 &&
+          ball.x >= pad.x - ball.r && ball.x <= pad.x + pad.w + ball.r) {
+        const hit = Math.max(-1, Math.min(1, (ball.x - (pad.x + pad.w / 2)) / (pad.w / 2)));
+        const speed = Math.min(Math.hypot(ball.vx, ball.vy) * 1.03, 520);
+        ball.vx = speed * Math.sin(hit); ball.vy = -speed * Math.cos(hit); ball.y = pad.y - ball.r;
+      }
+
+      for (const b of wall) {
+        if (!b.alive) continue;
+        if (ball.x + ball.r > b.x && ball.x - ball.r < b.x + b.w && ball.y + ball.r > b.y && ball.y - ball.r < b.y + b.h) {
+          b.alive = false; score += 10;
+          const ox = Math.min(ball.x + ball.r - b.x, b.x + b.w - (ball.x - ball.r));
+          const oy = Math.min(ball.y + ball.r - b.y, b.y + b.h - (ball.y - ball.r));
+          if (ox < oy) ball.vx = -ball.vx; else ball.vy = -ball.vy;
+          break;
+        }
+      }
+
+      if (ball.y > H + ball.r) {
+        lives--;
+        if (lives <= 0) { over = true; resetBall(); msg("Game over! Tap to play again."); }
+        else { resetBall(); msg("Oops! Tap to launch again."); }
+      }
+      if (wall.every((b) => !b.alive)) { over = true; resetBall(); msg("You cleared the wall! 🎉 Tap to play again."); }
+    }
+    function draw() {
+      c.fillStyle = "#020617"; c.fillRect(0, 0, W, H);
+      for (const b of wall) if (b.alive) { c.fillStyle = b.color; c.fillRect(b.x, b.y, b.w, b.h); }
+      c.fillStyle = "#e2e8f0"; c.fillRect(pad.x, pad.y, pad.w, pad.h);
+      c.fillStyle = "#facc15"; c.beginPath(); c.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2); c.fill();
+      c.fillStyle = "#94a3b8"; c.font = "16px system-ui, sans-serif";
+      c.fillText(`Score ${score}`, 12, 24); c.fillText("❤".repeat(Math.max(lives, 0)), W - 70, 24);
+      $("#info", root).textContent = `Score ${score} · Best ${saveBest("bricks", score)}`;
+    }
+    function frame(t) {
+      const dt = last ? Math.min((t - last) / 1000, 0.025) : 0; last = t;
+      step(dt); draw();
+      raf = requestAnimationFrame(frame);
+    }
+    function movePaddle(e) { const r = cv.getBoundingClientRect(); pad.x = (e.clientX - r.left) * (W / r.width) - pad.w / 2; }
+
+    cv.addEventListener("pointermove", movePaddle);
+    cv.addEventListener("pointerdown", (e) => { movePaddle(e); launch(); });
+    const offKeys = onKeys(
+      (e) => { if (KEY_DIR[e.key] === "left") keys.left = true; if (KEY_DIR[e.key] === "right") keys.right = true; if (e.key === " ") launch(); },
+      (e) => { if (KEY_DIR[e.key] === "left") keys.left = false; if (KEY_DIR[e.key] === "right") keys.right = false; }
+    );
+    $("#new", root).onclick = reset;
+    reset(); raf = requestAnimationFrame(frame);
+    return () => { cancelAnimationFrame(raf); offKeys(); };
+  }
+
+  // ---------- Game 6: Whack-a-Mole ----------
+  function whack(root) {
+    root.innerHTML = `
+      <div class="bar"><span class="info" id="info"></span><button class="primary" id="go">Start</button></div>
+      <div class="moles" id="board"></div>
+      <p class="msg" id="msg">Tap the moles before they hide! 30 seconds.</p>`;
+    const boardEl = $("#board", root);
+    const holes = [...Array(9)].map((_, i) => { const b = document.createElement("button"); b.onclick = () => hit(i); boardEl.appendChild(b); return b; });
+    let up = -1, score = 0, timeLeft = 30, popTimer = null, clock = null;
+
+    function start() {
+      score = 0; timeLeft = 30; stopAll(); update();
+      $("#go", root).textContent = "Restart"; $("#msg", root).textContent = "Go!";
+      clock = setInterval(() => { timeLeft--; update(); if (timeLeft <= 0) finish(); }, 1000);
+      pop();
+    }
+    function pop() {
+      hide();
+      let i; do { i = rand(9); } while (i === up);
+      up = i; holes[i].textContent = "🐹";
+      const stay = Math.max(450, 1000 - score * 15); // gets faster as you score
+      popTimer = setTimeout(pop, stay);
+    }
+    function hide() { if (up >= 0) holes[up].textContent = ""; up = -1; }
+    function hit(i) {
+      if (i !== up || !clock) return;
+      score++; holes[i].textContent = "💥"; up = -1; update();
+      clearTimeout(popTimer); popTimer = setTimeout(pop, 250);
+    }
+    function finish() { stopAll(); hide(); $("#msg", root).textContent = `Time's up! You got ${score}. 🎉`; update(); }
+    function stopAll() { clearInterval(clock); clearTimeout(popTimer); clock = null; }
+    function update() { $("#info", root).textContent = `Score ${score} · Time ${timeLeft}s · Best ${saveBest("whack", score)}`; }
+
+    $("#go", root).onclick = start;
+    update();
+    return stopAll;
+  }
+
+  // ---------- The game menu ----------
+  const GAMES = [
+    { id: "snake", icon: "🐍", name: "Snake", desc: "Eat apples and grow longer", start: snake },
+    { id: "2048", icon: "🔢", name: "2048", desc: "Join numbers to reach 2048", start: game2048 },
+    { id: "ttt", icon: "⭕", name: "Tic-Tac-Toe", desc: "Beat the computer or a friend", start: ticTacToe },
+    { id: "memory", icon: "🃏", name: "Memory Match", desc: "Find the matching pairs", start: memory, lower: true },
+    { id: "bricks", icon: "🧱", name: "Brick Breaker", desc: "Bounce the ball, break the wall", start: bricks },
+    { id: "whack", icon: "🐹", name: "Whack-a-Mole", desc: "Tap fast before they hide", start: whack },
+  ];
+  let stopGame = null;
+
+  function showHome() {
+    if (stopGame) stopGame(); stopGame = null;
+    $("#game").hidden = true; $("#game").innerHTML = "";
+    $("#home").hidden = false; $("#back").hidden = true;
+    $("#title").textContent = "🎮 Game Box";
+    $("#cards").innerHTML = "";
+    for (const g of GAMES) {
+      const best = g.id === "ttt" ? 0 : getBest(g.id);
+      const card = document.createElement("div");
+      card.className = "card";
+      card.innerHTML = `<div class="icon">${g.icon}</div><h2>${g.name}</h2><p>${g.desc}</p>` +
+        (best ? `<div class="best">Best: ${best}${g.lower ? " moves" : ""}</div>` : "");
+      card.onclick = () => openGame(g);
+      $("#cards").appendChild(card);
+    }
+  }
+  function openGame(g) {
+    $("#home").hidden = true; $("#game").hidden = false; $("#back").hidden = false;
+    $("#title").textContent = `${g.icon} ${g.name}`;
+    window.scrollTo(0, 0);
+    stopGame = g.start($("#game")) || null;
+  }
+  $("#back").onclick = showHome;
+  showHome();
+  </script>
+</body>
+</html>
