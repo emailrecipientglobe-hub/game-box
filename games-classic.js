@@ -57,14 +57,14 @@ function bricks(root,_,g){return arcade(root,g,480,600,A=>{
       drops=drops.filter(d=>d.y<620);balls=balls.filter(b=>b.y<620);if(!balls.length){A.lose();if(A.lives>0)serve()}
       if(!wall.length){lvl++;A.add(100,240,300);A.pop("Level "+(lvl+1),240,250);build()}},
     draw(c){c.fillStyle="#12171a";c.fillRect(0,0,480,600);for(const k of wall){c.globalAlpha=k.s;c.fillStyle=COL[k.r];const s=k.s;rr(c,k.x+26-26*s,k.y+11-11*s,53*s,22*s,3);c.fill()}c.globalAlpha=1;
-      const w=pw*(wide?1.45:1);c.fillStyle=wide?"#7fd6e8":"#eef1f3";rr(c,px-w/2,548,w,13,3);c.fill();
+      const w=pw*(wide?1.45:1);c.fillStyle=wide?"#2f86b3":"#eef1f3";rr(c,px-w/2,548,w,13,3);c.fill();
       for(const b of balls){b.tr.forEach((p,i)=>{c.globalAlpha=i/30;dot(c,...p,i*.6,"#ff6a3d")});c.globalAlpha=1;dot(c,b.x,b.y,8,"#fff");if(b.stuck)text(c,"Tap to launch",240,420,26,"#9aa5af")}
       for(const d of drops){c.fillStyle="#eef1f3";rr(c,d.x-15,d.y-12,30,24,3);c.fill();text(c,d.t,d.x,d.y+1,18,"#101316")}}}})}
 
 function ticTacToe(root,room,g){
   root.innerHTML=`<div class="info"><span id="inf"></span></div>${room?"":`<div style="text-align:center"><div class="seg"><button id="cpu" class="on">Computer</button><button id="two">Two players</button></div></div>`}<div class="board ttt"></div><p class="msg"></p><div style="text-align:center"><button class="btn" id="new">New round</button></div>`;
   const L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]],B=$(".board",root),msg=$(".msg",root);
-  const SV={X:`<svg viewBox="0 0 100 100"><path stroke="#ff6a3d" d="M10 10 90 90M90 10 10 90"/></svg>`,O:`<svg viewBox="0 0 100 100"><path stroke="#7fd6e8" d="M50 10a40 40 0 1 1-.1 0"/></svg>`};
+  const SV={X:`<svg viewBox="0 0 100 100"><path stroke="#ff6a3d" d="M10 10 90 90M90 10 10 90"/></svg>`,O:`<svg viewBox="0 0 100 100"><path stroke="#2f86b3" d="M50 10a40 40 0 1 1-.1 0"/></svg>`};
   const cells=[...Array(9)].map((_,i)=>{const b=document.createElement("button");b.setAttribute("aria-label","Square "+(i+1));b.onclick=()=>play(i);B.append(b);return b});
   let b,turn,over,wl,cpu=!room,wins={X:0,O:0,draw:0},peers=room?room.peers:2,tm;const me=room?(room.host?"X":"O"):null;
   const winner=d=>{for(const l of L)if(d[l[0]]&&d[l[0]]===d[l[1]]&&d[l[0]]===d[l[2]])return{who:d[l[0]],l};return d.every(Boolean)?{who:"draw",l:[]}:null};
