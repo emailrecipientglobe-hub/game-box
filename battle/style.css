@@ -47,3 +47,4 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:36px
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01s!important;animation-iteration-count:1!important}}
 .coin{width:26px;height:26px;border-radius:50%;background:var(--sun);border:4px solid #d99a10;flex:none}
 .low .card b{font-size:10.5px;letter-spacing:-.1px}
+#top [aria-label="Back"],#top [aria-label="Stop"],.gb{visibility:hidden}.gb-back{width:52px;height:52px;color:var(--ink);left:var(--l);top:var(--t);box-shadow:0 4px 0 rgba(43,35,80,.28)}.tall .gb-back{width:44px;height:44px}.low .gb-back{width:42px;height:42px}

@@ -31,3 +31,4 @@
 @media(max-width:1180px){.row img{top:-4px}[data-r=hermit] img{top:-6px}}@media(max-width:600px){.row img{width:58px;height:58px;top:-3px}[data-r=hermit] img{width:52px;height:52px;top:-4px}}@media(max-height:560px){.row img{width:48px;height:48px;top:-7px}[data-r=hermit] img{width:42px;height:42px}}
 .cine #hud{opacity:0;pointer-events:none}.cine #hud *{pointer-events:none!important}#hud{transition:opacity .4s}
 @media(max-height:560px){.card.wide h3{display:none}.card.wide h2{font-size:22px}.maps img{aspect-ratio:3/1}.card.wide .seg button{min-height:36px}.card.wide .two>button{height:44px}#scr.dim{padding:8px}}
+.exit{visibility:hidden!important}.gb-back{color:var(--navy)}.play #top{left:calc(max(12px,env(safe-area-inset-left)) + 56px)}

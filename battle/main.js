@@ -151,5 +151,6 @@ function tick(dt){step(dt);keys(dt);autoCam(dt);if(G.ed?.pend&&(G.ed.stroke)&&(G
  if(G.mark){const q=G.t-G.mark.t;if(q>1.4)G.mark=null;else if(Math.random()<.5)view.puff(G.mark.x,view.h(G.mark.x,G.mark.z)+.2,G.mark.z,1,["#ffd23f","#fff"],{r:.22,v:2,u:5,T:.6,k:2})}if(G.cr)view.cam.y=view.crH*.32-.6;view.draw(G.sim,clamp(G.acc/DT,0,1)*(G.run||G.mode==="home"?1:0),G.t,dt,W,H)}G.tick=tick;
 cv.addEventListener("webglcontextlost",e=>{e.preventDefault();modal(`<h2>The picture stopped</h2><p>Your device ran low on memory. Reload to carry on.</p><div class="btns"><button class="go2" onclick="location.reload()">Reload</button></div>`,"mid")});
 vol.music=S.music;vol.sfx=S.sfx;
+GB.onBack=()=>{if(tut){tut.stop(false);return true}if(over.innerHTML&&!$(".end,.solid",over)){shut();if(G.mode!=="home")return true;return true}const b=$('#top [aria-label="Back"],#top [aria-label="Stop"]');if(b){b.click();return true}if(G.mode!=="home"){home();return true}};
 (async()=>{const h=location.hash.match(/^#b=(.+)/)?.[1];$("#load").classList.add("on");await home();document.body.classList.add("up");requestAnimationFrame(t=>{last=t;frame(t)});if(h)await openLink(h);G.ok=1})();
 addEventListener("hashchange",()=>{const h=location.hash.match(/^#b=(.+)/)?.[1];if(h)openLink(h)});

@@ -30,3 +30,4 @@ summary{cursor:pointer;list-style:none;display:flex;justify-content:space-betwee
 #tools span{white-space:nowrap}
 @media(max-width:600px){.painting #msg{bottom:auto;top:calc(140px + env(safe-area-inset-top))}}
 @media(max-height:560px){.painting #tools{left:34%}.painting #msg{left:34%}#tools button{font-size:11px}#pp{right:10px}}
+.exit{visibility:hidden}.gb-back{color:var(--ink)}@media(max-width:600px){.gb-back{width:42px;height:42px}.live #top,.live #lob{left:calc(50% + 24px)}}

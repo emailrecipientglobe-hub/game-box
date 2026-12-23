@@ -6,7 +6,9 @@
   <meta name="theme-color" content="#e3f1ec">
   <title>Game Box</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 4h24v24H4z' fill='%23f2795a'/%3E%3Cpath d='M10 10h12v4h-8v4h8v4H10z' fill='%2317363a'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="art/icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Game Box">
+  <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="shell.css">
+  <script src="shell.js"></script><script src="audio/audio.js"></script>
 </head>
 <body>
   <header class="top">
@@ -16,6 +18,7 @@
     <button id="mute" class="mini" aria-label="Sound on or off"></button>
   </header>
   <main id="view"></main>
+  <footer class="foot"><a href="credits.html">Music, sound and model credits</a></footer>
   <script src="engine.js"></script>
   <script src="games-classic.js"></script>
   <script src="games-original.js"></script>

@@ -1,0 +1,12 @@
+MUSIC
+All 19 tunes were written for Game Box. They are played by a small program using
+recordings of real instruments from two free collections by Versilian Studios:
+  VCSL (github.com/sgossner/VCSL) and VSCO 2 Community Edition (github.com/sgossner/VSCO-2-CE)
+Both are CC0 1.0: free for any use, no credit needed.
+
+SOUND EFFECTS
+  SFX Kit by Wyzowl (github.com/wyzowl/sfx-kit), CC0 1.0
+  Impact Sounds, RPG Audio and Digital Audio by Kenney (kenney.nl), CC0 1.0
+  Horn, victory, defeat, drums, notes and the roar were made for Game Box from the VCSL and VSCO 2 recordings.
+
+The music and sounds made for Game Box are also released as CC0 1.0.

@@ -1,0 +1,4 @@
+/audio/music/*
+  Cache-Control: public, max-age=604800
+/audio/sfx/*
+  Cache-Control: public, max-age=604800
