@@ -1,6 +1,7 @@
 // The twenty bigger and smaller games in games/. Add one: make games/<id>/, a thumbnail art/g-<id>.webp, and a line here.
 const G20=(id,name,cats,text,how,x={})=>({id,url:`games/${id}/index.html`,logo:`art/g-${id}.webp`,name,cats,tag:cats[0],orig:1,noDiff:1,isNew:1,text,how,...x});
 const NEW_GAMES=[
+G20("puddle","Puddle Jumpers",["Adventure","Action","Together"],"A jump-and-run adventure and a board party, all in raincoats. The sun has been stolen!",["Run and jump through 16 levels, and find the lost ducklings.","Slam into puddles to shoot sky high. Hold Jump to float on your umbrella.","Or throw a party: a board, three rivals and 12 mini-games."]),
 G20("cubby","Cubby Isles",["Building","Adventure","Together"],"Dig, build and craft across five block islands, and wake the old beacon.",["Hold on a block to dig it. Tap to put one down.","Open the bag to make tools, lamps and a glider.","Follow the pink arrow, or build freely with every block."]),
 G20("nibble","Night of the Nibblers",["Action"],"Guard your vegetables from hundreds of very hungry nibblers.",["Move with one thumb. Your tools swing by themselves.","Pick up sparkles to level up, then choose an upgrade.","Last eight minutes to win the night."]),
 G20("waddle","Waddle Cup",["Racing and sport","Action","Together"],"Penguins, slippery ice and wobbly obstacle courses. Three rounds, one cup.",["Run, jump and flop over the obstacles.","Points add up over three rounds, so nobody is knocked out.","Every course is built fresh."]),

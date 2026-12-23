@@ -47,10 +47,11 @@ export function boot(C){
  // ---------- menu
  let menu;K.menu=()=>{K.closeAll();K.state="menu";tutEnd();K.net?.leave?.();pads.hidden=true;stick.hidden=true;hudRoot.replaceChildren();menu?.remove();if(K.cover){C.onMenu?.(K);return}menu=el("menu",`<div class="logo">${C.logo||C.name}</div><p class="tagline">${C.tagline||""}</p>`);const side=el("side","",menu),b=el("btns","",side),r=el("row","",side);
   const res=C.resume?.(K);if(res)b.append(K.btn(IC.play+(typeof res==="string"?res:"Continue"),()=>start("resume"),"go"));
-  const M=C.modes||[["play","Play"]];M.slice(0,res?1:9).forEach(([id,n,sub],i)=>{if(M.length>2&&i>0)return;b.append(K.btn((i||res?"":IC.play)+n,()=>M.length>2&&i===0?modes():res&&C.fresh!==false?fresh(id):start(id),i||res?"":"go"))});if(M.length===2&&res)b.append(K.btn(M[1][1],()=>start(M[1][0])));
+  if(C.menuBtns)for(const[l,f,c]of C.menuBtns(K))b.append(K.btn(l,()=>f(K),c||""));
+  const M=C.menuBtns?[]:C.modes||[["play","Play"]];M.slice(0,res?1:9).forEach(([id,n,sub],i)=>{if(M.length>2&&i>0)return;b.append(K.btn((i||res?"":IC.play)+n,()=>M.length>2&&i===0?modes():res&&C.fresh!==false?fresh(id):start(id),i||res?"":"go"))});if(M.length===2&&res)b.append(K.btn(M[1][1],()=>start(M[1][0])));
   function modes(){const o=K.panel("Pick a mode",`<div class="cards">${M.map(([id,n,s])=>`<button class="pick" data-m="${id}"><b>${n}</b><small>${s||""}</small></button>`).join("")}</div>`);o.body.querySelectorAll("[data-m]").forEach(x=>x.onclick=()=>{K.sfx("sel");o.close(true);start(x.dataset.m)})}
   async function fresh(id){if(await K.confirm("Start again?",C.freshText||"This replaces the game you were playing.","Start again","Keep playing"))start(id)}
-  if(C.net)b.append(K.btn(IC.people+"Play with others",()=>netMenu()));
+  K.netMenu=netMenu;if(C.net&&!C.menuBtns)b.append(K.btn(IC.people+"Play with others",()=>netMenu()));
   for(const[n,f,ic]of C.extras||[])r.append(K.btn((ic||"")+n,()=>f(K),"sm"));if(C.board)r.append(K.btn(IC.list+"Scores",boards,"sm"));if(C.ach)r.append(K.btn(IC.cup+"Achievements",achs,"sm"));r.append(K.btn(IC.q+"How to play",K.help,"sm"),K.btn(IC.gear+"Settings",K.openSettings,"sm"));
   K.music(C.tune);C.onMenu?.(K)};
  function start(mode,opt={}){tq=[];menu?.remove();menu=null;K.closeAll();K.mode=mode;K.state="play";K.time=0;hudRoot.replaceChildren();showPads();K.sfx("level",{vol:.4});if(C.playTune)K.music(C.playTune);C.start(mode,K,opt);if(!K.save.tut&&C.tutorial&&!K.net?.on){const T=C.tutorial(K,mode);if(T)K.tut(T,()=>{K.save.tut=1;K.store();C.onTut?.(K)})}}K.start=start;
