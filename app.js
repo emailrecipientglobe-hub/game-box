@@ -5,6 +5,7 @@ const FRIENDS_ON=!SUPABASE_URL.includes("YOUR-PROJECT-ID");
 // Cover art: simple geometry until each game has its own logo. To use a picture, add logo:"file.png" to a game.
 const sv=(bg,s)=>`<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="${bg}" d="M0 0h320v200H0z"/>${s}</svg>`;
 const GAMES=[
+{id:"crabwars",url:"crabwars/index.html",logo:"art/cover-crabwars.webp",name:"Crab Wars",tag:"Strategy",orig:1,noDiff:1,text:"Raise a crab army, call a giant and break the enemy sandcastle.",how:["Tap crabs or drag a box round them, then tap where to go.","Collect shells to pay for buildings and stronger crabs.","Fill the shrine to call a giant crab, then attack!"]},
 {id:"washout",url:"washout/index.html",logo:"art/cover-washout.webp",name:"Washout",tag:"Action",orig:1,noDiff:1,text:"Paint yourself to match the room and hide from the water hunters.",how:["Find a spot, tap Paint, then Pick a colour from the wall.","Paint yourself, choose a pose and tap Freeze.","Stay dry until the time runs out. Or play as a hunter."]},
 {id:"tock",logo:"art/cover-tock.webp",name:"Clockwork Garden",tag:"Coding",orig:1,start:coder,noDiff:1,text:"Snap code blocks together and guide Tock the robot.",how:["Tap or drag blocks to tell Tock what to do.","Put blocks inside Together and Tock does them all at once.","Press Run. Collect the seeds and reach the door."]},
 {id:"beacon",logo:"art/cover-lighthouse.webp",model:"lighthouse",name:"Beacon",tag:"Action",orig:1,seed:11,bpm:84,start:beacon,text:"Turn the lighthouse and burn back the dark.",how:["Drag around the lighthouse to aim the beam.","Hold the light on a shadow until it burns away.","Clear the wave, then pick an upgrade."],
@@ -35,7 +36,7 @@ const GAMES=[
  art:sv("#2a3138",`<path fill="#3b454f" d="M34 40h76v120H34zM210 40h76v120h-76z"/><path fill="#e9edef" d="M122 40h76v120h-76z"/><path fill="#ff6a3d" d="m160 70 26 52h-52z"/><path stroke="#59656f" stroke-width="6" d="m44 60 56 80m0-80-56 80m176-80 56 80m0-80-56 80"/>`)},
 {id:"whack",name:"Target Rush",tag:"Skill",friends:1,start:targets,text:"Hit targets fast. Race a friend live.",how:["A target opens on one of nine pads.","Tap it before it closes.","Score as many as you can in 30 seconds."],
  art:sv("#33201b",`<g transform="translate(160 100)"><circle r="78" fill="#ff6a3d"/><circle r="57" fill="#fff"/><circle r="37" fill="#ff6a3d"/><circle r="16" fill="#fff"/></g><path stroke="#101316" stroke-width="5" d="M160 0v60m0 80v60M60 100h60m80 0h60"/>`)}];
-const byId=Object.fromEntries(GAMES.map(g=>[g.id,g])),TAGS=["All","Originals","Action","Puzzle","Skill","Racing","Music","Coding","Classic","With friends"];
+const byId=Object.fromEntries(GAMES.map(g=>[g.id,g])),TAGS=["All","Originals","Action","Strategy","Puzzle","Skill","Racing","Music","Coding","Classic","With friends"];
 const cover=g=>`<div class="cover">${g.logo?`<img src="${g.logo}" alt="" loading="lazy">`:g.art}</div>`;
 
 // ----- Online rooms -----
@@ -53,7 +54,7 @@ const view=$("#view");let stop=null,room=null,pending=null,tag="All",query="",ho
 const seen=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");seen.unobserve(e.target)}}),{rootMargin:"0px 0px -6% 0px"});
 function list(){const q=query.trim().toLowerCase(),L=GAMES.filter(g=>(tag==="All"||tag==="Originals"&&g.orig||tag==="With friends"&&g.friends||g.tag===tag)&&(!q||(g.name+" "+g.tag+" "+g.text).toLowerCase().includes(q)));
   $(".grid").innerHTML=L.map((g,i)=>`<a class="card" href="#/g/${g.id}" style="--i:${i%5}">${cover(g)}<h3>${g.name}</h3><p>${g.text}</p></a>`).join("")||"<p>No games match that search. Try another word.</p>";document.querySelectorAll(".card").forEach(c=>seen.observe(c))}
-function home(){view.innerHTML=`<div class="feature enter">${["washout","tock","beacon"].map(i=>byId[i]).map(g=>`<a class="feat" href="#/g/${g.id}">${cover(g)}<div class="txt"><h2>${g.name}</h2><p>${g.text}</p><span class="btn">Play</span></div></a>`).join("")}</div>
+function home(){view.innerHTML=`<div class="feature enter">${["crabwars","washout","tock"].map(i=>byId[i]).map(g=>`<a class="feat" href="#/g/${g.id}">${cover(g)}<div class="txt"><h2>${g.name}</h2><p>${g.text}</p><span class="btn">Play</span></div></a>`).join("")}</div>
   <a class="maker" href="studio/index.html"><div><h2>Make your own game</h2><p>Pick people and animals, change how they look, then press Play.</p><span class="btn">&lt;/&gt; Start making</span></div><span class="cast">${["p_1","p_4","fox"].map(i=>`<img src="studio/thumbs/${i}.webp" alt="">`).join("")}</span></a>
   <div class="tools"><input type="search" placeholder="Search games" aria-label="Search games" value="">${TAGS.map(t=>`<button class="chip ${t===tag?"on":""}">${t}</button>`).join("")}</div><div class="grid"></div>`;
   const inp=$(".tools input");inp.value=query;inp.oninput=()=>{query=inp.value;list()};
