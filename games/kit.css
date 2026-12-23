@@ -53,3 +53,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 @media(max-width:560px){.chip{height:38px;font-size:15px;padding:0 10px;gap:5px;border-radius:13px}.chip svg{width:17px;height:17px}.chip+.chip{margin-left:4px}.hud .tr{gap:4px}.hud .tc{top:calc(max(12px,env(safe-area-inset-top)) + 46px)}.ib{width:42px;height:42px}}
 
 @media(max-width:430px){.chip{height:42px;padding:0 10px;font-size:15.5px;gap:5px}.chip svg{width:18px;height:18px}.chip+.chip{margin-left:4px}}
+
+.ntag{position:absolute;z-index:12;pointer-events:none!important;transform:translate(-50%,-100%);display:grid;justify-items:center;gap:0;color:#fff}.ntag[hidden]{display:none}
+.ntag b{background:var(--c);border:2px solid #fff;border-radius:12px;padding:3px 10px;font:700 15px/1.2 Body,system-ui;white-space:nowrap;text-shadow:0 1px 3px #0009;box-shadow:0 3px 10px #0005}
+.ntag i{width:0;height:0;border:7px solid transparent;border-top-color:#fff;border-bottom:0}
+.ntag.off{transform:translate(-50%,-50%);gap:4px;opacity:.92}.ntag.off b{font-size:13px;padding:2px 8px}.ntag.off i{border:9px solid transparent;border-left:15px solid #fff;border-right:0;filter:drop-shadow(0 1px 3px #0009)}
