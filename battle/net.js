@@ -1,0 +1,8 @@
+// Live friend battles. Both devices run the same battle; only the orders are sent.
+export async function config(){try{const t=await(await fetch("../app.js")).text(),u=t.match(/SUPABASE_URL="([^"]+)"/)?.[1],k=t.match(/SUPABASE_KEY="([^"]+)"/)?.[1];return u&&k&&!u.includes("YOUR-PROJECT")&&!k.includes("YOUR_KEY")?{u,k}:null}catch{return null}}
+export async function open(code,onMsg,onState){const id=Math.random().toString(36).slice(2),local=new URLSearchParams(location.search).get("net")==="local";
+ if(local){const b=new BroadcastChannel("bw-"+code);b.onmessage=e=>e.data.from!==id&&onMsg(e.data.m);setTimeout(()=>onState("on"),30);return{send:m=>b.postMessage({from:id,m}),close:()=>b.close()}}
+ const c=await config();if(!c)throw Error("off");let ws,ref=1,beat,dead=0;const topic="realtime:battle-"+code,put=(event,payload,t=topic)=>ws.readyState===1&&ws.send(JSON.stringify({topic:t,event,payload,ref:String(ref++),join_ref:"1"}));
+ ws=new WebSocket(c.u.replace(/^http/,"ws")+"/realtime/v1/websocket?apikey="+encodeURIComponent(c.k)+"&vsn=1.0.0");ws.onopen=()=>{put("phx_join",{config:{broadcast:{ack:false,self:false},presence:{key:""},postgres_changes:[],private:false},access_token:c.k});beat=setInterval(()=>put("heartbeat",{},"phoenix"),25000)};
+ ws.onmessage=e=>{let d;try{d=JSON.parse(e.data)}catch{return}if(d.topic!==topic)return;if(d.event==="phx_reply"&&d.ref==="1")onState(d.payload.status==="ok"?"on":"bad");if(d.event==="broadcast"&&d.payload?.event==="m"&&d.payload.payload?.from!==id)onMsg(d.payload.payload.m)};ws.onclose=()=>{clearInterval(beat);dead||onState("off")};
+ return{send:m=>put("broadcast",{type:"broadcast",event:"m",payload:{from:id,m}}),close:()=>{dead=1;clearInterval(beat);ws.close()}}}
