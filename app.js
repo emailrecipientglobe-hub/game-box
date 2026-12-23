@@ -1,5 +1,5 @@
 // ===== PLAY WITH FRIENDS: Supabase values go here =====
-const SUPABASE_URL="https://YOUR-PROJECT-ID.supabase.co",SUPABASE_KEY="sb_publishable_YOUR_KEY";
+const SUPABASE_URL="https://myiifvekivsadrxnfoca.supabase.co",SUPABASE_KEY="sb_publishable_v1C5jf0isFSoe2fik-wchg_4uTpBDEd";
 const FRIENDS_ON=!SUPABASE_URL.includes("YOUR-PROJECT-ID");
 
 // Cover art: simple geometry until each game has its own logo. To use a picture, add logo:"file.png" to a game.
