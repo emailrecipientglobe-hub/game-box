@@ -21,7 +21,7 @@ const DIRS={ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right",w:
 //   fit.p and fit.l are the smallest board [width,height] the game needs upright and sideways, fit.max is the longest shape it allows.
 // A.W and A.H are the board size now. A.V is everything visible, so backgrounds can reach the edges.
 //   G.resize(oldW,oldH)  the game can change shape while playing        G.turn()  the board swaps its sides when the device turns
-const FULL=GB.touch||Math.min(innerWidth,innerHeight)<600;if(FULL)document.documentElement.classList.add("full");
+const FULL=GB.touch||innerWidth<=760||innerHeight<560;if(FULL)document.documentElement.classList.add("full");
 // make(A) returns {start,step,draw,down,move,up,key,keyup}
 function arcade(root,g,W0,H0,make,fit={}){
   root.innerHTML=`<div class="stage" style="--ar:${W0/H0}"><i class="safe"></i><div class="hud"><span><small>Score</small><b class="sc">0</b></span><span class="mid"></span><span><small>Best</small><b class="be">0</b></span></div><div class="screen"><canvas></canvas><div class="ov"></div></div></div>`;
